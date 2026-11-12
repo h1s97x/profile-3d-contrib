@@ -3,8 +3,14 @@
 name: Generate 3D contributions
 on:
   schedule:
-    - cron: '0 18 * * *'
+    # 每周一 18:00 UTC（北京时间周二 02:00）
+    - cron: '0 18 * * 1'
   workflow_dispatch:
+
+# 生成的 SVG 要写回仓库；新建仓库的 GITHUB_TOKEN 默认只读，不声明写权限会让最后的 git push 失败。
+permissions:
+  contents: write
+
 jobs:
   generate:
     runs-on: ubuntu-latest

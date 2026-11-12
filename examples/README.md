@@ -22,6 +22,11 @@
 | [`localized.cnb.yml`](./pipelines/localized.cnb.yml) | `l10n` 本地化文案 | `profile-es.svg` |
 | [`github-actions.yml`](./pipelines/github-actions.yml) | GitHub container action 用法 | `profile-gitblock.svg` |
 
+> `github-actions.yml` 是完整 workflow（不是 stage 片段），必须显式声明
+> `permissions: contents: write` —— 否则默认的 `GITHUB_TOKEN` 只有读权限，最后的 `git push` 会失败。
+> 示例里的 `THEME` / `OUTPUT` 是可选扁平选项；端到端验证用的是不带这两项的最简配置
+> （只产出 `profile-green.svg`），这两项本身尚未在真实 GitHub Actions 运行中验证过。
+
 > 每个文件是流水线里的**一个 stage 片段**（GitHub Actions 示例除外）。把它插进你
 > `.cnb.yml` 的 `stages` 数组，并**和 commit stage 放在同一条流水线** —— CNB 的
 > 工作区只在同一条流水线的各 stage 之间共享，拆成两条会看不到生成的 SVG。

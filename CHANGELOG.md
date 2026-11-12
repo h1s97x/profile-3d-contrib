@@ -138,6 +138,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed (documentation and metadata)
 
+- **The GitHub Actions pipeline example can now be copied as-is.**
+  `examples/pipelines/github-actions.yml` did not declare `permissions: contents: write`, so its
+  final `git push` would fail on repositories where the default `GITHUB_TOKEN` is read-only; the
+  root README example already had that block. Its schedule is now weekly (`0 18 * * 1`), matching
+  the workflow verified end-to-end on a profile repository, instead of daily. `examples/README.md`
+  now notes that the `THEME` / `OUTPUT` flat options in the snippet were not covered by that run,
+  which used the minimal configuration producing `profile-green.svg`.
 - **`package-lock.json` version realigned with `package.json`.** The lock file still carried
   `0.9.3` while `package.json` was already `1.0.0`. `release.yml` only compares the tag against
   `package.json` and CI only runs `npm ci`, so nothing caught the mismatch.
