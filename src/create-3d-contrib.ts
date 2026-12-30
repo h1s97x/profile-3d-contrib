@@ -4,6 +4,22 @@ import * as type from './type';
 
 const ANGLE = 30;
 
+/**
+ * Week count the layout is anchored on, regardless of how many weeks the
+ * calendar actually covers.
+ *
+ * `offsetY` used to be derived from the real week count, which pinned a short
+ * calendar (a CNB account created mid-year, or a late `YEAR` window) to the
+ * bottom edge of the canvas: a 31-week grid landed on y≈396–812, straight on
+ * top of the language pie and the bottom statistics. Anchoring on a full year
+ * keeps every calendar in the same place, so a short one simply leaves the
+ * lower-right of the grid empty.
+ *
+ * Calendars longer than a year (54 weeks) still use their own week count, so
+ * full-year output stays byte-for-byte identical.
+ */
+const FULL_YEAR_WEEKS = 53;
+
 const toEpochDays = (date: Date): number =>
     Math.floor(date.getTime() / (24 * 60 * 60 * 1000));
 
@@ -212,7 +228,8 @@ export const create3DContrib = (
     const dyy = dy * 0.9;
 
     const offsetX = dx * 7;
-    const offsetY = height - (weekcount + 7) * dy;
+    const layoutWeekCount = Math.max(weekcount, FULL_YEAR_WEEKS);
+    const offsetY = height - (layoutWeekCount + 7) * dy;
 
     const group = svg.append('g');
 
