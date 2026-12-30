@@ -1,7 +1,7 @@
 # ============================================================================
 # CNB 主仓云原生构建配置
 # ============================================================================
-# 定位:本仓库(cnb.cool/h1s97x/plugins/profile-3d-contrib)是唯一源(source of truth)。
+# 定位:本仓库(cnb.cool/h1s97x/plugins/contrib-3d)是唯一源(source of truth)。
 #   GitHub 侧仓库仅用于兼容存量 uses: 引用,不再向本仓推送。
 #
 # 分发产物:Dockerfile + src/(GitHub container action 与 CNB 插件镜像共用)。
@@ -10,7 +10,11 @@
 
 main:
   push:
-    - name: verify
+    # 检查与发布串在同一条流水线里:检查不过就不会推镜像。
+    # services: - docker 会自动登录本仓 Docker 制品库,push 无需再写凭据。
+    - name: verify and publish
+      services:
+        - docker
       docker:
         image: node:24
       stages:
@@ -37,6 +41,18 @@ main:
                 node --check entrypoint.js
             - name: Verify build chain
               script: npm run build
+
+        # 主页等使用方统一引用 :latest,main 每次推送都重新发布;
+        # 否则修复要等下一个 v* tag 才会进镜像(而 tag 不随手打)。
+        # 与 cnb-metrics 的发布方式保持一致。
+        - name: set docker tag
+          script: echo -n "${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:latest"
+          exports:
+            info: IMAGE_TAG
+        - name: docker build
+          script: docker build -t "$IMAGE_TAG" .
+        - name: push image
+          script: docker push "$IMAGE_TAG"
 
   pull_request:
     - name: verify
@@ -65,7 +81,8 @@ main:
                 node --check entrypoint.js
 
 # ============================================================================
-# 插件镜像发布:打 v* tag 时构建并推送到本仓库自带的 Docker 制品库。
+# 插件镜像发布:打 v* tag 时构建并推送带版本号的镜像(同时刷新 :latest)。
+# main 推送已经发布 :latest(见上方 verify and publish),这里负责版本化 tag。
 # GitHub 侧不引用该镜像(制品库需鉴权,runner 无法匿名拉取),而是由
 # action.yml 的 image: 'Dockerfile' 在同一份源码上现场构建。
 # ============================================================================
