@@ -241,8 +241,9 @@ and CNB (pipeline plugin); only the invocation contract differs. No prebuilt `di
 
 ### Use the plugin image
 
-The image is published to this repository's Docker artifact registry on every `v*` tag. It is built
-from `src/` at release time, so it always matches the source.
+The image is published to this repository's Docker artifact registry on every push to `main`
+(`:latest`) and on every `v*` tag (`:<tag>` plus `:latest`). It is built from `src/`, so it always
+matches the source.
 
 ```yaml title=".cnb.yml (in your profile repository)"
 main:
@@ -301,7 +302,39 @@ assembles them into the generator's settings object:
 | `settings_file` | path to a settings JSON, equivalent to the legacy `SETTING_JSON` | — |
 
 Themes: `green` (same as `normal`), `halloween`, `season`, `season-south`, `night-view`,
-`night-green`, `night-rainbow`, `gitblock`.
+`night-green`, `night-rainbow`, `gitblock`, `gitblock-dark`.
+
+`gitblock-dark` is the dark counterpart of `gitblock` (same block patterns, dark background
+`#0d1117` and light text), meant to be paired with it in a `<picture>` element so a README
+follows the reader's colour scheme:
+
+```yaml title=".cnb.yml"
+- name: profile-3d-contrib
+  image: docker.cnb.cool/h1s97x/plugins/contrib-3d:latest
+  settings:
+    username: h1s97x
+    platform: cnb
+    theme: gitblock
+    output: profile-gitblock.svg
+
+- name: profile-3d-contrib-dark
+  image: docker.cnb.cool/h1s97x/plugins/contrib-3d:latest
+  settings:
+    username: h1s97x
+    platform: cnb
+    theme: gitblock-dark
+    output: profile-gitblock-dark.svg
+```
+
+```md title="README.md"
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile-3d-contrib/profile-gitblock-dark.svg">
+  <img src="./profile-3d-contrib/profile-gitblock.svg" width="900" alt="3D contribution calendar">
+</picture>
+```
+
+The `width` attribute keeps the 1280×850 image from spanning the full page width; drop it if you
+want the image at its native size.
 
 **With no rendering option at all the generator writes one image**, `profile-green.svg`. Setting
 `theme` / `output` / colours / `animation` / `l10n` produces a single configured image instead.

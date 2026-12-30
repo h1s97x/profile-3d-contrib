@@ -40,12 +40,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Behavior changes (bug fixes)
 
+- **Short calendars no longer collapse onto the bottom-left corner.** `offsetY` was derived from the
+  real week count, so a calendar shorter than a year (a CNB account created mid-year, or a late
+  `YEAR` window) was pinned to the bottom edge of the canvas and landed on top of the language pie
+  and the bottom statistics. The grid is now anchored on a full year (`FULL_YEAR_WEEKS = 53`), so a
+  short calendar occupies exactly the cells it would occupy in a full-year image and the lower-right
+  of the grid is simply left empty. Calendars longer than a year (54 weeks) still use their own week
+  count, and full-year output is unchanged — all 18 render snapshots still pass.
 - **`MAX_REPOS` is now a real cap.** The repository pagination previously overshot the limit by up to 99 entries (whole 100-repository pages were appended), inflating total fork/star counts. The merged repository list is now truncated to `MAX_REPOS` and an info message is logged when truncation happens. If you set `MAX_REPOS`, your fork/star totals may **decrease** to the correct value.
 - **Invalid settings `type` now fails fast.** A typo such as `"type": "norml"` previously produced a fully transparent SVG without any message. The action now exits with code 1 and prints `E_SETTINGS_INVALID` including the line number and the list of valid types. Other settings issues (missing fields, odd values) only emit `WARNING:` messages and do not block execution.
 - **Empty contribution years fail fast.** Requesting a year without contribution data (or a year dropped by GitHub's data retention) previously crashed with an obscure `TypeError` inside d3. The action now exits with code 1 and prints `E_YEAR_EMPTY` with actionable hints.
 
 ### Added
 
+- **`gitblock-dark` theme.** A dark counterpart of `gitblock` — same block patterns, dark background
+  (`#0d1117`), light text and a dark empty-cell colour — selected with `settings.theme:
+  gitblock-dark` (or `THEME=gitblock-dark`). Meant to be paired with `gitblock` inside a `<picture>`
+  element so a README follows the reader's colour scheme; see "How to use (CNB)" in the README.
+- **Short-calendar layout tests.** `spec/layout-short-calendar.spec.ts` pins the new contract: a
+  31-week calendar renders at the full-year anchors and stays clear of the language pie, its legend,
+  the radar chart and the bottom statistics, while a 54-week calendar still uses its own week count.
 - `sync-github.sh` — a one-command mirror of `main` / `latest` to the GitHub-side distribution
   repository. The old `sync-cnb.yml` mirrored in the opposite direction and was removed; a
   `GITHUB_TOKEN` PAT with `contents:write` is required to run the new script.
@@ -63,6 +77,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The plugin image is now published on every push to `main`.** `:latest` used to move only on `v*`
+  tags, so a fix reached the image only at release time. `main` now builds and pushes `:latest`
+  after lint, type check, tests and the image-contract check pass, in the same pipeline and with the
+  same flow as `cnb-metrics`. Tag pushes are unchanged and still publish `:<tag>` plus `:latest`.
 - **GitHub distribution repository renamed; `uses:` coordinates updated.** The GitHub-side mirror
   is now `h1s97x/profile-3d-contrib`, matching the CNB primary repository name. The old
   `github-profile-3d-contrib` name returns HTTP 301, so existing pinned references keep working.
