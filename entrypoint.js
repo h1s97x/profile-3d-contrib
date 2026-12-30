@@ -43,6 +43,7 @@ const THEMES = {
     'night-green': 'NightGreenSettings.json',
     'night-rainbow': 'NightRainbowSettings.json',
     gitblock: 'GitBlockSettings.json',
+    'gitblock-dark': 'GitBlockDarkSettings.json',
 };
 
 const COLOR_KEYS = {

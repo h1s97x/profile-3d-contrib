@@ -29,3 +29,7 @@ export const NightRainbowSettings =
 
 import gitBlockSettings from './settings/GitBlockSettings.json';
 export const GitBlockSettings = gitBlockSettings as type.BitmapPatternSettings;
+
+import gitBlockDarkSettings from './settings/GitBlockDarkSettings.json';
+export const GitBlockDarkSettings =
+    gitBlockDarkSettings as type.BitmapPatternSettings;
